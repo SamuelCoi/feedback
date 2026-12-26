@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson feedback – Samuel Rojas</title>
+<meta name="claude:search" content="Ski lesson feedback with Samuel Rojas: star rating, comment, then an easy way to support your instructor with suggested tip amounts in CAD via Wise or Revolut.">
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --text:#14181f; --muted:#5b6575; --line:#e1e5eb;
+  --accent:#0b6e8a; --accent-text:#ffffff; --soft:#e7f3f7; --star:#f2a900; --radius:14px;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#0f1318; --card:#181e26; --text:#eef1f5; --muted:#9aa5b5; --line:#2a323d;
+  --accent:#4fb7d3; --accent-text:#08202a; --soft:#16303a; --star:#f5b82e; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:480px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.4rem;margin:0 0 6px}
+p.lead{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+label,.lbl{font-weight:600;display:block;margin-bottom:10px}
+.field{margin-bottom:20px}
+input[type=date],textarea{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);width:100%}
+textarea{min-height:90px;resize:vertical}
+.stepper{display:flex;align-items:center;gap:14px}
+.stepper button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:1.4rem;cursor:pointer}
+.stepper output{font-size:1.4rem;font-weight:700;min-width:5ch;text-align:center}
+.stars{display:flex;gap:6px}
+.stars button{background:none;border:0;font-size:2.2rem;line-height:1;cursor:pointer;color:var(--line);padding:2px}
+.stars button.on{color:var(--star)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:10px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--text);font:inherit;cursor:pointer}
+.chip.sel{border-color:var(--accent);background:var(--soft)}
+.primary{display:block;width:100%;padding:14px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-text);font:inherit;font-weight:700;cursor:pointer}
+.err{color:#c0392b;font-size:.9rem;min-height:1.2em;margin-bottom:8px}
+.base{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.opt{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px;margin-bottom:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.opt.sel{border-color:var(--accent);background:var(--soft)}
+.pct{font-weight:600}
+.pct small{display:block;color:var(--muted);font-weight:400;font-size:.8rem}
+.amt{font-size:1.25rem;font-weight:700}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pay a{display:block;text-align:center;padding:14px 8px;border-radius:12px;background:var(--accent);color:var(--accent-text);font-weight:700;text-decoration:none}
+.pay a.alt{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.pay.off a{opacity:.4;pointer-events:none}
+.fine{color:var(--muted);font-size:.78rem;margin-top:12px}
+.sel-amt{font-size:1.6rem;font-weight:700}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+
+<section id="step1">
+  <h1>How was your lesson? 🎿</h1>
+  <p class="lead">Your feedback helps me a lot. It takes less than a minute.</p>
+  <div class="card">
+    <div class="field">
+      <label for="start">Date of your first lesson with Samuel</label>
+      <input type="date" id="start">
+    </div>
+    <div class="field">
+      <span class="lbl">How many days did you ski with Samuel?</span>
+      <div class="stepper">
+        <button type="button" id="minus" aria-label="Fewer days">−</button>
+        <output id="days">1 day</output>
+        <button type="button" id="plus" aria-label="More days">+</button>
+      </div>
+    </div>
+    <div class="field">
+      <span class="lbl">How would you rate your lesson?</span>
+      <div class="stars" id="stars"></div>
+    </div>
+    <div class="field">
+      <label for="comment">How was your experience? (optional)</label>
+      <textarea id="comment" placeholder="What did you enjoy most? Anything I could do even better?"></textarea>
+    </div>
+    <div class="field">
+      <span class="lbl">Would you recommend Samuel to others? (optional)</span>
+      <div class="chips" id="rec">
+        <button type="button" class="chip" data-v="Yes">Yes</button>
+        <button type="button" class="chip" data-v="Maybe">Maybe</button>
+        <button type="button" class="chip" data-v="No">No</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="name">Your name (optional)</label>
+      <input type="text" id="name" autocomplete="name" style="font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);width:100%">
+    </div>
+    <div class="err" id="err"></div>
+    <button type="button" class="primary" id="send">Send feedback</button>
+  </div>
+</section>
+
+<section id="step2" class="hidden">
+  <h1>Thank you! 🙏</h1>
+  <p class="lead">If you enjoyed your lessons, you can support your instructor in a few seconds. Tips are never expected, but always appreciated.</p>
+  <div class="card">
+    <strong>Support your instructor</strong>
+    <p class="base" id="base"></p>
+    <div id="amounts"></div>
+    <button type="button" class="opt" id="customOpt">
+      <div class="pct">Custom<small>Any amount you like</small></div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span class="amt">CA$</span>
+        <input type="number" id="custom" inputmode="decimal" min="0" step="1" placeholder="0" style="font:inherit;font-size:1.25rem;font-weight:700;width:7ch;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);text-align:right">
+      </div>
+    </button>
+  </div>
+  <div class="card">
+    <div>Your tip: <span class="sel-amt" id="selAmt">–</span></div>
+    <div class="pay off" id="pay">
+      <a id="wise" href="https://wise.com/pay/me/samuelm3531" target="_blank" rel="noopener">Pay with Wise</a>
+      <a id="rev" class="alt" href="https://revolut.me/samuel5rsa" target="_blank" rel="noopener">Pay with Revolut</a>
+    </div>
+    <div class="fine">Amounts in CAD. If the amount doesn't appear automatically in the app, just type the amount shown above. Suggested amounts are calculated on the standard lesson rate for the days you skied.</div>
+  </div>
+</section>
+
+</main>
+<iframe name="hf" class="hidden" title="" aria-hidden="true"></iframe>
+<script>
+(function(){
+  var FORM_URL='https://docs.google.com/forms/d/e/1FAIpQLSfmNAs5kGYV62FpKrFlgSM9qE9ietq-YFcU8BfIj8RElnOmzg/formResponse';
+  var STAR='\u2B50\uFE0F';
+  var RATINGS=[
+    STAR+' Need improvement',
+    STAR+STAR+' Fair',
+    STAR+STAR+STAR+' Good',
+    STAR+STAR+STAR+STAR+' Very good',
+    STAR+STAR+STAR+STAR+STAR+' Excellent'
+  ];
+  var OFF=1332, PEAK=1491, HOL=1618; // CAD per full day, advanced booking, before tax
+  function key(d){ return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(); }
+  function rateFor(d){
+    var k=key(d), dow=d.getDay();
+    if(k>=20261226 && k<=20261231) return HOL;
+    if(k>=20261218 && k<=20261225) return PEAK;
+    if(k>=20270101 && k<=20270103) return HOL;
+    if(k>=20270104 && k<=20270131) return (dow===5||dow===6||dow===0)?PEAK:OFF;
+    if(k>=20270205 && k<=20270211) return PEAK;
+    if(k>=20270212 && k<=20270221) return HOL;
+    if(k>=20270226 && k<=20270331) return PEAK;
+    return OFF;
+  }
+  var days=1, rating=0, rec='', selected=20; // selected: percent or 'custom'
+  var pcts=[25,20,18,15];
+  var startEl=document.getElementById('start'), customEl=document.getElementById('custom');
+  (function(){ var t=new Date(), p=function(n){return (n<10?'0':'')+n;};
+    startEl.value=t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate()); })();
+  function fmt(n){ return 'CA$'+Math.round(n).toLocaleString('en-CA'); }
+
+  // ---- step 1
+  var starsEl=document.getElementById('stars');
+  for(var i=1;i<=5;i++){
+    var b=document.createElement('button'); b.type='button'; b.textContent='\u2605'; b.setAttribute('aria-label',i+' star'+(i>1?'s':''));
+    b.setAttribute('data-n',i); starsEl.appendChild(b);
+  }
+  function paintStars(){
+    var bs=starsEl.children;
+    for(var i=0;i<bs.length;i++) bs[i].className=(i<rating)?'on':'';
+  }
+  starsEl.onclick=function(e){ var n=e.target.getAttribute&&e.target.getAttribute('data-n'); if(n){ rating=+n; paintStars(); document.getElementById('err').textContent=''; } };
+  function paintDays(){ document.getElementById('days').textContent=days+(days===1?' day':' days'); }
+  document.getElementById('minus').onclick=function(){ if(days>1){days--;paintDays();} };
+  document.getElementById('plus').onclick=function(){ if(days<14){days++;paintDays();} };
+  document.getElementById('rec').onclick=function(e){
+    var v=e.target.getAttribute&&e.target.getAttribute('data-v'); if(!v) return;
+    rec=(rec===v)?'':v;
+    var cs=document.querySelectorAll('#rec .chip');
+    for(var i=0;i<cs.length;i++) cs[i].classList.toggle('sel', cs[i].getAttribute('data-v')===rec);
+  };
+
+  function submitToForm(){
+    var c=document.getElementById('comment').value.trim();
+    var nm=document.getElementById('name').value.trim();
+    var meta='[Days: '+days+' | First day: '+startEl.value+(nm?' | Name: '+nm:'')+']';
+    var data={
+      'entry.2096094311':RATINGS[rating-1],
+      'entry.1974480847':(c?c+' ':'')+meta,
+      'pageHistory':'0,1,2'
+    };
+    if(rec) data['entry.386894486']=rec;
+    var f=document.createElement('form');
+    f.method='POST'; f.action=FORM_URL; f.target='hf'; f.style.display='none';
+    Object.keys(data).forEach(function(k){
+      var inp=document.createElement('input'); inp.type='hidden'; inp.name=k; inp.value=data[k]; f.appendChild(inp);
+    });
+    document.body.appendChild(f);
+    try{ f.submit(); }catch(e){}
+  }
+  document.getElementById('send').onclick=function(){
+    if(!rating){ document.getElementById('err').textContent='Please choose a star rating.'; return; }
+    submitToForm();
+    document.getElementById('step1').className='hidden';
+    document.getElementById('step2').className='';
+    renderTips();
+    try{ window.scrollTo(0,0); }catch(e){}
+  };
+
+
+  // ---- step 2
+  function totalValue(){
+    var p=startEl.value.split('-');
+    var d=p.length===3?new Date(+p[0],+p[1]-1,+p[2]):new Date(), s=0;
+    for(var i=0;i<days;i++) s+=rateFor(new Date(d.getFullYear(),d.getMonth(),d.getDate()+i));
+    return s;
+  }
+  function amount(){
+    if(selected==='custom'){ var c=parseFloat(customEl.value); return c>0?Math.round(c):0; }
+    return Math.round(totalValue()*selected/100);
+  }
+  function updateTips(){
+    var a=amount();
+    document.getElementById('selAmt').textContent=a?fmt(a):'–';
+    document.getElementById('pay').className=a?'pay':'pay off';
+    var w='https://wise.com/pay/me/samuelm3531', r='https://revolut.me/samuel5rsa';
+    if(a){ w+='?amount='+a+'&currency=CAD'; r+='?currency=CAD&amount='+(a*100); }
+    document.getElementById('wise').href=w;
+    document.getElementById('rev').href=r;
+    var opts=document.querySelectorAll('#amounts .opt');
+    for(var i=0;i<opts.length;i++) opts[i].classList.toggle('sel', +opts[i].getAttribute('data-p')===selected);
+    document.getElementById('customOpt').classList.toggle('sel', selected==='custom');
+  }
+  function renderTips(){
+    var value=totalValue();
+    document.getElementById('base').textContent=days+(days===1?' day':' days')+' of lessons \u2013 suggested amounts:';
+    var html='';
+    pcts.forEach(function(p){
+      html+='<button type="button" class="opt" data-p="'+p+'"><div class="pct">'+p+'%'+(p===20?'<small>Most popular</small>':'')+'</div><div class="amt">'+fmt(value*p/100)+'</div></button>';
+    });
+    document.getElementById('amounts').innerHTML=html;
+    var opts=document.querySelectorAll('#amounts .opt');
+    for(var i=0;i<opts.length;i++) opts[i].onclick=function(){ selected=+this.getAttribute('data-p'); updateTips(); };
+    updateTips();
+  }
+  customEl.oninput=function(){ selected='custom'; updateTips(); };
+  customEl.onfocus=function(){ selected='custom'; updateTips(); };
+})();
+</script>
+</body>
+</html>
