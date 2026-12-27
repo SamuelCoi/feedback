@@ -23,6 +23,9 @@ p.lead{color:var(--muted);margin:0 0 20px}
 label,.lbl{font-weight:600;display:block;margin-bottom:10px}
 .field{margin-bottom:20px}
 input[type=date],textarea{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);width:100%}
+input[type=date]{display:block;-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;height:46px;text-align:left;margin:0}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.2em}
+input[type=date]::-webkit-calendar-picker-indicator{margin-left:auto}
 textarea{min-height:90px;resize:vertical}
 .stepper{display:flex;align-items:center;gap:14px}
 .stepper button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:1.4rem;cursor:pointer}
@@ -54,10 +57,10 @@ textarea{min-height:90px;resize:vertical}
 <main>
 
 <section id="step1">
-  <h1>How was your lesson? 🎿</h1>
-  <p class="lead">Your feedback helps me a lot. It takes less than a minute.</p>
+  <h1 id="h1a">How was your lesson? 🎿</h1>
+  <p class="lead" id="leadA">Your feedback helps me a lot. It takes less than a minute.</p>
   <div class="card">
-    <div class="field">
+    <div class="field fb">
       <label for="name">Your name</label>
       <input type="text" id="name" autocomplete="name" style="font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);width:100%">
     </div>
@@ -73,15 +76,15 @@ textarea{min-height:90px;resize:vertical}
         <button type="button" id="plus" aria-label="More days">+</button>
       </div>
     </div>
-    <div class="field">
+    <div class="field fb">
       <span class="lbl">How would you rate your lesson?</span>
       <div class="stars" id="stars"></div>
     </div>
-    <div class="field">
+    <div class="field fb">
       <label for="comment">How was your experience? (optional)</label>
       <textarea id="comment" placeholder="What did you enjoy most? Anything I could do even better?"></textarea>
     </div>
-    <div class="field">
+    <div class="field fb">
       <span class="lbl">Would you recommend Samuel to others? (optional)</span>
       <div class="chips" id="rec">
         <button type="button" class="chip" data-v="Yes">Yes</button>
@@ -96,9 +99,11 @@ textarea{min-height:90px;resize:vertical}
 
 <section id="step2" class="hidden">
   <h1>Thank you! 🙏</h1>
-  <p class="lead">If you enjoyed your lessons, you can support your instructor in a few seconds. Tips are never expected, but always appreciated.</p>
+  <p class="lead" id="leadB">Your feedback was sent. It really helps me improve my lessons.</p>
+  <p class="hidden" id="tiplink" style="text-align:center;color:var(--muted);font-size:.85rem;margin-top:24px">Want to say thanks with a tip online? <a href="#" id="showTip" style="color:var(--accent)">Here's the link</a>.</p>
+  <div id="tipcards" class="hidden">
   <div class="card">
-    <strong>Support your instructor</strong>
+    <strong id="tipTitle">Would you like to say thanks with a tip?</strong>
     <p class="base" id="base"></p>
     <div id="amounts"></div>
     <button type="button" class="opt" id="customOpt">
@@ -117,6 +122,13 @@ textarea{min-height:90px;resize:vertical}
     </div>
     <div class="fine">Amounts in CAD. If the amount doesn't appear automatically in the app, just type the amount shown above. Suggested amounts are calculated on the standard lesson rate for the days you skied.</div>
   </div>
+  <p style="text-align:center;margin:4px 0 0"><a href="#" id="noTip" style="color:var(--muted);font-size:.9rem">Not this time</a></p>
+  </div>
+</section>
+
+<section id="step3" class="hidden">
+  <h1>Thank you! 🙏</h1>
+  <p class="lead">Your feedback was sent. It really helps me improve my lessons. Hope to see you on the mountain again soon!</p>
 </section>
 
 </main>
@@ -147,6 +159,8 @@ textarea{min-height:90px;resize:vertical}
   }
   var days=1, rating=0, rec='', selected=20; // selected: percent or 'custom'
   var pcts=[25,20,18,15];
+  var mode=''; // ?v=1 already tipped, ?v=2 direct, none = normal
+  try{ mode=new URLSearchParams(location.search).get('v')||''; }catch(e){}
   var startEl=document.getElementById('start'), customEl=document.getElementById('custom');
   (function(){ var t=new Date(), p=function(n){return (n<10?'0':'')+n;};
     startEl.value=t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate()); })();
@@ -201,7 +215,21 @@ textarea{min-height:90px;resize:vertical}
     if(!rating){ document.getElementById('err').textContent='Please choose a star rating.'; return; }
     submitToForm();
     document.getElementById('step1').className='hidden';
+    // tip options only for 4 or 5 stars
+    if(rating<4){
+      document.getElementById('step3').className='';
+      try{ window.scrollTo(0,0); }catch(e){}
+      return;
+    }
     document.getElementById('step2').className='';
+    if(mode==='1'){
+      // already tipped: only a discreet link
+      pcts=[10,15,20]; selected=15;
+      document.getElementById('tipTitle').textContent='Say thanks with a tip';
+      document.getElementById('tiplink').className='';
+    } else {
+      document.getElementById('tipcards').className='';
+    }
     renderTips();
     try{ window.scrollTo(0,0); }catch(e){}
   };
@@ -237,15 +265,45 @@ textarea{min-height:90px;resize:vertical}
     document.getElementById('base').textContent=days+(days===1?' day':' days')+' of lessons \u2013 suggested amounts:';
     var html='';
     pcts.forEach(function(p){
-      html+='<button type="button" class="opt" data-p="'+p+'"><div class="pct">'+p+'%'+(p===20?'<small>Most popular</small>':'')+'</div><div class="amt">'+fmt(value*p/100)+'</div></button>';
+      html+='<button type="button" class="opt" data-p="'+p+'"><div class="pct">'+p+'%'+(p===20&&mode!=='1'?'<small>Suggested</small>':'')+'</div><div class="amt">'+fmt(value*p/100)+'</div></button>';
     });
     document.getElementById('amounts').innerHTML=html;
     var opts=document.querySelectorAll('#amounts .opt');
     for(var i=0;i<opts.length;i++) opts[i].onclick=function(){ selected=+this.getAttribute('data-p'); updateTips(); };
     updateTips();
   }
+  document.getElementById('showTip').onclick=function(e){
+    e.preventDefault();
+    document.getElementById('tiplink').className='hidden';
+    document.getElementById('tipcards').className='';
+  };
+  function thanksOnly(e){
+    if(e&&e.preventDefault) e.preventDefault();
+    document.getElementById('step2').className='hidden';
+    document.getElementById('step3').className='';
+    try{ window.scrollTo(0,0); }catch(e){}
+  }
+  document.getElementById('noTip').onclick=thanksOnly;
   customEl.oninput=function(){ selected='custom'; updateTips(); };
   customEl.onfocus=function(){ selected='custom'; updateTips(); };
+
+  // direct mode (?direct): skip feedback, go straight to tip amounts
+  var direct=(mode==='2');
+  if(direct){
+    var fbs=document.querySelectorAll('.fb');
+    for(var q=0;q<fbs.length;q++) fbs[q].className+=' hidden';
+    document.getElementById('h1a').textContent='Thank you! 🙏';
+    document.getElementById('leadA').textContent='If you enjoyed your lessons, you can support your instructor in a few seconds. Tips are never expected, but always appreciated.';
+    document.getElementById('send').textContent='Continue';
+    document.getElementById('leadB').textContent='Here is an easy guide based on the days you skied.';
+    document.getElementById('send').onclick=function(){
+      document.getElementById('step1').className='hidden';
+      document.getElementById('step2').className='';
+      document.getElementById('tipcards').className='';
+      renderTips();
+      try{ window.scrollTo(0,0); }catch(e){}
+    };
+  }
 })();
 </script>
 </body>
