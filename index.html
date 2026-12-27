@@ -100,10 +100,20 @@ textarea{min-height:90px;resize:vertical}
 <section id="step2" class="hidden">
   <h1>Thank you! 🙏</h1>
   <p class="lead" id="leadB">Your feedback was sent. It really helps me improve my lessons.</p>
-  <p class="hidden" id="tiplink" style="text-align:center;color:var(--muted);font-size:.85rem;margin-top:24px">Want to say thanks with a tip online? <a href="#" id="showTip" style="color:var(--accent)">Here's the link</a>.</p>
+  <div class="hidden" id="tiplink" style="text-align:center;margin-top:28px">
+    <img src="samuel.jpg" alt="Samuel" width="104" height="104" style="width:104px;height:104px;border-radius:50%;object-fit:cover;border:3px solid var(--line)">
+    <p style="font-weight:600;margin:12px 0 4px">Thanks for skiing with me! &ndash; Samuel</p>
+    <p style="color:var(--muted);font-size:.9rem;margin:0">Want to say thanks with a tip online? <a href="#" id="showTip" style="color:var(--accent)">Here's the link</a>.</p>
+  </div>
   <div id="tipcards" class="hidden">
   <div class="card">
-    <strong id="tipTitle">Would you like to say thanks with a tip?</strong>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+      <img src="samuel.jpg" alt="Samuel" width="56" height="56" style="width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--line)">
+      <div>
+        <strong id="tipTitle">Would you like to say thanks with a tip?</strong>
+        <div style="color:var(--muted);font-size:.85rem">Thanks for skiing with me! &ndash; Samuel</div>
+      </div>
+    </div>
     <p class="base" id="base"></p>
     <div id="amounts"></div>
     <button type="button" class="opt" id="customOpt">
