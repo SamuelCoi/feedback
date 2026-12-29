@@ -86,13 +86,13 @@ html{touch-action:manipulation}button,a,input,label{touch-action:manipulation}
 #selAmt.flash{animation:amtIn .3s ease both}
 .seg button,.stepper button,.stars button,.chip,.primary,.ghost{transition:border-color .25s ease,background-color .25s ease,color .25s ease,transform .15s ease,opacity .3s ease}
 .seg button:active,.stepper button:active,.chip:active,.primary:active{transform:scale(.97)}
-.stars button:active{transform:scale(.88)}
 
 .stepper output{display:inline-block}
 .stepper output.flash{animation:amtIn .3s ease both}
 .stars button.on{transform:none}
-@keyframes starPop{0%{transform:scale(.82)}55%{transform:scale(1.16)}100%{transform:scale(1)}}
-.stars button.pop{animation:starPop .38s ease both}
+.stars button{transition:color .35s ease,filter .35s ease}
+.stars button.on{filter:drop-shadow(0 0 5px rgba(242,169,0,.28))}
+.stars button:active{transform:none}
 </style>
 </head>
 <body>
@@ -139,9 +139,7 @@ html{touch-action:manipulation}button,a,input,label{touch-action:manipulation}
     <p style="font-weight:700;font-size:1.1rem;margin:14px 0 4px">It was a real pleasure skiing with you!</p>
     <p style="color:var(--muted);font-size:.95rem;margin:0">Thank you for spending time on the mountain with me. Hope to see you out there again soon. &ndash; Samuel</p>
   </div>
-  <div class="hidden" id="tiplink" style="text-align:center;margin-top:28px">
-    <img src="samuel.jpg" alt="Samuel" width="104" height="104" style="width:104px;height:104px;border-radius:50%;object-fit:cover;border:3px solid var(--line)">
-    <p style="font-weight:600;margin:12px 0 4px">Thanks for skiing with me! &ndash; Samuel</p>
+  <div class="hidden" id="tiplink" style="text-align:center;margin-top:6px;margin-bottom:28px">
     <p style="color:var(--muted);font-size:.9rem;margin:0">Want to say thanks with a tip online? <a href="#" id="showTip" style="color:var(--accent)">Here's the link</a>.</p>
   </div>
   <div id="tipcards" class="hidden">
@@ -221,10 +219,8 @@ html{touch-action:manipulation}button,a,input,label{touch-action:manipulation}
     b.setAttribute('data-n',i); starsEl.appendChild(b);
   }
   function paintStars(){
-    var bs=starsEl.children, i;
-    for(i=0;i<bs.length;i++){ bs[i].className=''; bs[i].style.animationDelay='0ms'; bs[i].style.transitionDelay='0ms'; }
-    void starsEl.offsetWidth;
-    for(i=0;i<bs.length;i++){ if(i<rating){ bs[i].className='on pop'; bs[i].style.animationDelay=(i*70)+'ms'; bs[i].style.transitionDelay=(i*70)+'ms'; } }
+    var bs=starsEl.children;
+    for(var i=0;i<bs.length;i++) bs[i].className=(i<rating)?'on':'';
   }
   starsEl.onclick=function(e){ var n=e.target.getAttribute&&e.target.getAttribute('data-n'); if(n){ rating=+n; paintStars(); document.getElementById('err').textContent=''; } };
   function flashEl(el){ el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
@@ -232,9 +228,11 @@ html{touch-action:manipulation}button,a,input,label{touch-action:manipulation}
   document.getElementById('minus').onclick=function(){ if(days>1){days--;paintDays();} };
   document.getElementById('plus').onclick=function(){ if(days<14){days++;paintDays();} };
 
+  var TEST_NAMES=['test','prueba']; // typing one of these as the name skips the email (for testing)
   function submitToForm(){
     var c=document.getElementById('comment').value.trim();
     var nm=document.getElementById('name').value.trim();
+    if(TEST_NAMES.indexOf(nm.toLowerCase())!==-1) return; // test mode: skip sending the email
     var data={
       access_key:'7f4855c6-e763-4efb-887b-3e07a1a608d9',
       subject:'New lesson feedback: '+nm+' ('+RATINGS[rating-1].replace(/\uFE0F/g,'').replace(/\u2B50/g,'*')+')',
@@ -268,9 +266,9 @@ html{touch-action:manipulation}button,a,input,label{touch-action:manipulation}
     document.getElementById('step2').className='';
     if(mode==='1'){
       // already tipped: only a discreet link
-      pcts=[10,15,20]; selected=15;
+      pcts=[25,20,18,15]; selected=null;
       document.getElementById('tipTitle').textContent='Say thanks with a tip';
-      document.getElementById('tiplink').className=''; document.getElementById('thanksCard').className='hidden';
+      document.getElementById('tiplink').className='';
     } else {
       document.getElementById('tipcards').className='';
     }
