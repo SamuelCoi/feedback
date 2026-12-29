@@ -93,25 +93,30 @@ html{touch-action:manipulation}button,a,input,label{touch-action:manipulation}
 .stars button{transition:color .35s ease,filter .35s ease}
 .stars button.on{filter:drop-shadow(0 0 5px rgba(242,169,0,.28))}
 .stars button:active{transform:none}
+.langsw{position:absolute;top:12px;right:18px;display:flex;gap:2px;font-size:1.15rem;line-height:1;z-index:2}
+.langsw button{background:none;border:0;padding:6px 7px;opacity:.5;color:var(--muted);font:inherit;cursor:pointer;border-radius:8px;transition:opacity .25s ease,background-color .25s ease}
+.langsw button.on{opacity:1;background:var(--soft)}
+main{position:relative}
 </style>
 </head>
 <body>
 <main>
+<div class="langsw" role="group" aria-label="Language"><button type="button" data-lang="en" title="English" aria-label="English">🇬🇧</button><button type="button" data-lang="es" title="Español" aria-label="Español">🇪🇸</button><button type="button" data-lang="pt" title="Português" aria-label="Português">🇧🇷</button></div>
 
 <section id="step1">
   <h1 id="h1a">How was your lesson? 🎿</h1>
   <p class="lead" id="leadA">Your feedback helps me a lot. It takes less than a minute.</p>
   <div class="card">
     <div class="field fb">
-      <label for="name">Your name</label>
+      <label for="name" data-i="name">Your name</label>
       <input type="text" id="name" autocomplete="name" style="font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);width:100%">
     </div>
     <div class="field">
-      <label for="start">Date of your first lesson with Samuel</label>
+      <label for="start" data-i="start">Date of your first lesson with Samuel</label>
       <input type="date" id="start">
     </div>
     <div class="field">
-      <span class="lbl">How many days did you ski with Samuel?</span>
+      <span class="lbl" data-i="daysQ">How many days did you ski with Samuel?</span>
       <div class="stepper">
         <button type="button" id="minus" aria-label="Fewer days">−</button>
         <output id="days">1 day</output>
@@ -119,12 +124,12 @@ html{touch-action:manipulation}button,a,input,label{touch-action:manipulation}
       </div>
     </div>
     <div class="field fb">
-      <span class="lbl">How would you rate your lesson?</span>
+      <span class="lbl" data-i="rateQ">How would you rate your lesson?</span>
       <div class="stars" id="stars"></div>
     </div>
     <div class="field fb">
-      <label for="comment">How was your experience? (optional)</label>
-      <textarea id="comment" placeholder="What did you enjoy most? Anything I could do even better?"></textarea>
+      <label for="comment" data-i="commentQ">How was your experience? (optional)</label>
+      <textarea id="comment" data-ip="ph" placeholder="What did you enjoy most? Anything I could do even better?"></textarea>
     </div>
     <div class="err" id="err"></div>
     <button type="button" class="primary" id="send">Send feedback</button>
@@ -132,28 +137,28 @@ html{touch-action:manipulation}button,a,input,label{touch-action:manipulation}
 </section>
 
 <section id="step2" class="hidden">
-  <h1>Thank you! 🙏</h1>
+  <h1 data-i="thanks">Thank you! 🙏</h1>
   <p class="lead" id="leadB">Your feedback was sent. It really helps me improve my lessons.</p>
   <div class="card" id="thanksCard" style="text-align:center;padding:22px 20px">
     <img src="samuel.jpg" alt="Samuel" width="88" height="88" style="width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid var(--line)">
-    <p style="font-weight:700;font-size:1.1rem;margin:14px 0 4px">It was a real pleasure skiing with you!</p>
-    <p style="color:var(--muted);font-size:.95rem;margin:0">Thank you for spending time on the mountain with me. Hope to see you out there again soon. &ndash; Samuel</p>
+    <p style="font-weight:700;font-size:1.1rem;margin:14px 0 4px" data-i="pleasure">It was a real pleasure skiing with you!</p>
+    <p style="color:var(--muted);font-size:.95rem;margin:0" data-i="thanksMsg">Thank you for spending time on the mountain with me. Hope to see you out there again soon. – Samuel</p>
   </div>
   <div class="hidden" id="tiplink" style="text-align:center;margin-top:6px;margin-bottom:28px">
-    <p style="color:var(--muted);font-size:.9rem;margin:0">Want to say thanks with a tip online? <a href="#" id="showTip" style="color:var(--accent)">Here's the link</a>.</p>
+    <p style="color:var(--muted);font-size:.9rem;margin:0"><span data-i="tipOnline">Want to say thanks with a tip online?</span> <a href="#" id="showTip" style="color:var(--accent)" data-i="hereLink">Here's the link</a>.</p>
   </div>
   <div id="tipcards" class="hidden">
   <div class="card">
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
       <div>
         <strong id="tipTitle">Want to give a little extra thank you?</strong>
-        <div style="color:var(--muted);font-size:.85rem">Tips are optional and never expected, but always appreciated.</div>
+        <div style="color:var(--muted);font-size:.85rem" data-i="tipSub">Tips are optional and never expected, but always appreciated.</div>
       </div>
     </div>
     <p class="base" id="base"></p>
     <div id="amounts"></div>
     <button type="button" class="opt" id="customOpt">
-      <div class="pct">Custom %<small id="customAmt">Choose your own percentage</small></div>
+      <div class="pct"><span data-i="customPct">Custom %</span><small id="customAmt">Choose your own percentage</small></div>
       <div style="display:flex;align-items:center;gap:6px">
         <input type="number" id="custom" inputmode="decimal" min="0" max="100" step="1" placeholder="0" style="font:inherit;font-size:1.25rem;font-weight:700;width:6ch;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);text-align:right">
         <span class="amt">%</span>
@@ -161,20 +166,20 @@ html{touch-action:manipulation}button,a,input,label{touch-action:manipulation}
     </button>
   </div>
   <div class="card">
-    <div>Your tip: <span class="sel-amt" id="selAmt">–</span></div>
+    <div><span data-i="yourTip">Your tip:</span> <span class="sel-amt" id="selAmt">–</span></div>
     <div class="pay off" id="pay">
-      <a id="rev" href="https://revolut.me/samuel5rsa" target="_blank" rel="noopener">Pay with Revolut</a>
-      <a id="wise" class="alt" href="https://wise.com/pay/me/samuelm3531" target="_blank" rel="noopener">Pay with Wise</a>
+      <a id="rev" href="https://revolut.me/samuel5rsa" target="_blank" rel="noopener" data-i="payRev">Pay with Revolut</a>
+      <a id="wise" class="alt" href="https://wise.com/pay/me/samuelm3531" target="_blank" rel="noopener" data-i="payWise">Pay with Wise</a>
     </div>
-    <div class="fine">Amounts in CAD. If the amount doesn't appear automatically in the app, just type the amount shown above. Amounts are calculated on the standard lesson rate for the days you skied.</div>
+    <div class="fine" data-i="fine">Amounts in CAD. If the amount doesn't appear automatically in the app, just type the amount shown above. Amounts are calculated on the standard lesson rate for the days you skied.</div>
   </div>
-  <p style="text-align:center;margin:4px 0 0"><a href="#" id="noTip" style="color:var(--muted);font-size:.9rem">Not this time</a></p>
+  <p style="text-align:center;margin:4px 0 0"><a href="#" id="noTip" style="color:var(--muted);font-size:.9rem" data-i="notNow">Not this time</a></p>
   </div>
 </section>
 
 <section id="step3" class="hidden">
-  <h1>Thank you! 🙏</h1>
-  <p class="lead">Your feedback was sent. It really helps me improve my lessons. Hope to see you on the mountain again soon!</p>
+  <h1 data-i="thanks">Thank you! 🙏</h1>
+  <p class="lead" data-i="thanksEnd">Your feedback was sent. It really helps me improve my lessons. Hope to see you on the mountain again soon!</p>
 </section>
 
 </main>
@@ -203,6 +208,84 @@ html{touch-action:manipulation}button,a,input,label{touch-action:manipulation}
     if(k>=20270226 && k<=20270331) return PEAK;
     return OFF;
   }
+
+  // ---- language (English default; switch top right) ----
+  function $(id){ return document.getElementById(id); }
+  var L={
+    en:{
+      name:'Your name', start:'Date of your first lesson with Samuel', daysQ:'How many days did you ski with Samuel?',
+      rateQ:'How would you rate your lesson?', commentQ:'How was your experience? (optional)',
+      ph:'What did you enjoy most? Anything I could do even better?',
+      thanks:'Thank you! \uD83D\uDE4F', pleasure:'It was a real pleasure skiing with you!',
+      thanksMsg:'Thank you for spending time on the mountain with me. Hope to see you out there again soon. \u2013 Samuel',
+      tipOnline:'Want to say thanks with a tip online?', hereLink:"Here's the link",
+      tipSub:'Tips are optional and never expected, but always appreciated.',
+      customPct:'Custom %', customSub:'Choose your own percentage', yourTip:'Your tip:',
+      payRev:'Pay with Revolut', payWise:'Pay with Wise',
+      fine:"Amounts in CAD. If the amount doesn't appear automatically in the app, just type the amount shown above. Amounts are calculated on the standard lesson rate for the days you skied.",
+      notNow:'Not this time',
+      thanksEnd:'Your feedback was sent. It really helps me improve my lessons. Hope to see you on the mountain again soon!',
+      h1:'How was your lesson? \uD83C\uDFBF', lead:'Your feedback helps me a lot. It takes less than a minute.',
+      send:'Send feedback', cont:'Continue',
+      errName:'Please enter your name.', errStar:'Please choose a star rating.',
+      leadB:'Your feedback was sent. It really helps me improve my lessons.', leadB2:'Here is an easy guide based on the days you skied.',
+      h12:'Thank you! \uD83D\uDE4F', lead2:'If you enjoyed your lessons, you can support your instructor in a few seconds. Tips are never expected, but always appreciated.',
+      tipTitle:'Want to give a little extra thank you?', tipTitle1:'Say thanks with a tip',
+      day:'{n} day', days:'{n} days', base:'{d} of lessons \u2013 choose an option:', suggested:'Suggested'
+    },
+    es:{
+      name:'Tu nombre', start:'Fecha de tu primera clase con Samuel', daysQ:'D\u00EDas de esqu\u00ED con Samuel',
+      rateQ:'Valora tu clase', commentQ:'C\u00F3mo fue tu experiencia (opcional)',
+      ph:'Lo que m\u00E1s disfrutaste. Algo que pueda hacer a\u00FAn mejor.',
+      thanks:'Gracias \uD83D\uDE4F', pleasure:'Fue un verdadero placer esquiar contigo',
+      thanksMsg:'Gracias por pasar tiempo en la monta\u00F1a conmigo. Espero verte de nuevo por ah\u00ED pronto. \u2013 Samuel',
+      tipOnline:'Si quieres dar las gracias con una propina en l\u00EDnea,', hereLink:'aqu\u00ED est\u00E1 el enlace',
+      tipSub:'Las propinas son opcionales y nunca se esperan, pero siempre se agradecen.',
+      customPct:'% personalizado', customSub:'Elige tu propio porcentaje', yourTip:'Tu propina:',
+      payRev:'Pagar con Revolut', payWise:'Pagar con Wise',
+      fine:'Montos en CAD. Si el monto no aparece autom\u00E1ticamente en la app, escribe el monto que ves arriba. Los montos se calculan sobre la tarifa est\u00E1ndar de clase por los d\u00EDas que esquiaste.',
+      notNow:'Ahora no',
+      thanksEnd:'Tus comentarios fueron enviados. Me ayudan mucho a mejorar mis clases. Espero verte de nuevo en la monta\u00F1a pronto.',
+      h1:'Cu\u00E9ntanos c\u00F3mo fue tu clase \uD83C\uDFBF', lead:'Tus comentarios me ayudan mucho. Toma menos de un minuto.',
+      send:'Enviar comentarios', cont:'Continuar',
+      errName:'Escribe tu nombre.', errStar:'Elige una valoraci\u00F3n con estrellas.',
+      leadB:'Tus comentarios fueron enviados. Me ayudan mucho a mejorar mis clases.', leadB2:'Aqu\u00ED tienes una gu\u00EDa sencilla seg\u00FAn los d\u00EDas que esquiaste.',
+      h12:'Gracias \uD83D\uDE4F', lead2:'Si disfrutaste tus clases, puedes apoyar a tu instructor en unos segundos. Las propinas nunca se esperan, pero siempre se agradecen.',
+      tipTitle:'Un peque\u00F1o agradecimiento extra', tipTitle1:'Agradece con una propina',
+      day:'{n} d\u00EDa', days:'{n} d\u00EDas', base:'{d} de clases \u2013 elige una opci\u00F3n:', suggested:'Sugerido'
+    },
+    pt:{
+      name:'Seu nome', start:'Data da sua primeira aula com o Samuel', daysQ:'Quantos dias você esquiou com o Samuel?',
+      rateQ:'Como você avalia sua aula?', commentQ:'Como foi sua experiência? (opcional)',
+      ph:'Do que você mais gostou? Algo que eu possa fazer ainda melhor?',
+      thanks:'Obrigado! \uD83D\uDE4F', pleasure:'Foi um verdadeiro prazer esquiar com você!',
+      thanksMsg:'Obrigado por passar um tempo na montanha comigo. Espero ver você por aí em breve. – Samuel',
+      tipOnline:'Quer agradecer com uma gorjeta online?', hereLink:'Aqui está o link',
+      tipSub:'Gorjetas são opcionais e nunca esperadas, mas sempre bem-vindas.',
+      customPct:'% personalizado', customSub:'Escolha sua própria porcentagem', yourTip:'Sua gorjeta:',
+      payRev:'Pagar com Revolut', payWise:'Pagar com Wise',
+      fine:'Valores em CAD. Se o valor não aparecer automaticamente no app, digite o valor mostrado acima. Os valores são calculados sobre a tarifa padrão de aula pelos dias que você esquiou.',
+      notNow:'Agora não',
+      thanksEnd:'Seu feedback foi enviado. Ele me ajuda muito a melhorar minhas aulas. Espero ver você na montanha em breve!',
+      h1:'Como foi sua aula? \uD83C\uDFBF', lead:'Seu feedback me ajuda muito. Leva menos de um minuto.',
+      send:'Enviar feedback', cont:'Continuar',
+      errName:'Digite seu nome.', errStar:'Escolha uma avaliação em estrelas.',
+      leadB:'Seu feedback foi enviado. Ele me ajuda muito a melhorar minhas aulas.', leadB2:'Aqui está um guia simples com base nos dias que você esquiou.',
+      h12:'Obrigado! \uD83D\uDE4F', lead2:'Se você gostou das aulas, pode apoiar seu instrutor em poucos segundos. Gorjetas nunca são esperadas, mas sempre são bem-vindas.',
+      tipTitle:'Quer deixar um pequeno agradecimento extra?', tipTitle1:'Agradeça com uma gorjeta',
+      day:'{n} dia', days:'{n} dias', base:'{d} de aulas – escolha uma opção:', suggested:'Sugerido'
+    }
+  };
+  var LANG='en';
+  try{
+    var _q=new URLSearchParams(location.search).get('lang'), _s=localStorage.getItem('fb_lang');
+    var _n=((navigator.languages&&navigator.languages[0])||navigator.language||'en').toLowerCase();
+    var _ok={en:1,es:1,pt:1}, _l2=_n.slice(0,2); function _h(k){return k==='en'||k==='es'||k==='pt';}
+    LANG=_h(_q)?_q:(_h(_s)?_s:(_h(_l2)?_l2:'en'));
+  }catch(e){}
+  function T(k,v){ var s=(L[LANG]&&L[LANG][k]!=null)?L[LANG][k]:L.en[k]; if(v){ for(var x in v) s=s.split('{'+x+'}').join(v[x]); } return s; }
+  function nDays(n){ return T(n===1?'day':'days',{n:n}); }
+
   var days=1, rating=0, rec='', selected=null; // selected: percent or 'custom'
   var pcts=[25,20,18,15];
   var mode=''; // ?v=1 already tipped, ?v=2 direct, none = normal
@@ -224,7 +307,35 @@ html{touch-action:manipulation}button,a,input,label{touch-action:manipulation}
   }
   starsEl.onclick=function(e){ var n=e.target.getAttribute&&e.target.getAttribute('data-n'); if(n){ rating=+n; paintStars(); document.getElementById('err').textContent=''; } };
   function flashEl(el){ el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
-  function paintDays(){ document.getElementById('days').textContent=days+(days===1?' day':' days'); flashEl(document.getElementById('days')); }
+  function refreshTexts(){
+    if(mode!=='2'){
+      $('h1a').textContent=T('h1'); $('leadA').textContent=T('lead'); $('send').textContent=T('send'); $('leadB').textContent=T('leadB');
+    } else {
+      $('h1a').textContent=T('h12'); $('leadA').textContent=T('lead2'); $('send').textContent=T('cont'); $('leadB').textContent=T('leadB2');
+    }
+    $('tipTitle').textContent=(mode==='1')?T('tipTitle1'):T('tipTitle');
+    var cp=parseFloat(customEl.value);
+    $('customAmt').textContent=(cp>0)?('= '+fmt(totalValue()*cp/100)):T('customSub');
+  }
+  function applyLang(){
+    document.documentElement.lang=LANG;
+    var els=document.querySelectorAll('[data-i]');
+    for(var i=0;i<els.length;i++) els[i].textContent=T(els[i].getAttribute('data-i'));
+    var ps=document.querySelectorAll('[data-ip]');
+    for(var k=0;k<ps.length;k++) ps[k].setAttribute('placeholder',T(ps[k].getAttribute('data-ip')));
+    var lb=document.querySelectorAll('.langsw button');
+    for(var j=0;j<lb.length;j++) lb[j].className=(lb[j].getAttribute('data-lang')===LANG)?'on':'';
+    refreshTexts(); paintDays(true);
+    $('err').textContent='';
+    if($('step2').className==='') renderTips();
+    try{ localStorage.setItem('fb_lang',LANG); }catch(e){}
+  }
+  document.querySelector('.langsw').onclick=function(e){
+    var l=e.target.getAttribute&&e.target.getAttribute('data-lang');
+    if(l&&l!==LANG){ LANG=l; applyLang(); }
+  };
+
+  function paintDays(nf){ document.getElementById('days').textContent=nDays(days); if(!nf) flashEl(document.getElementById('days')); }
   document.getElementById('minus').onclick=function(){ if(days>1){days--;paintDays();} };
   document.getElementById('plus').onclick=function(){ if(days<14){days++;paintDays();} };
 
@@ -242,6 +353,7 @@ html{touch-action:manipulation}button,a,input,label{touch-action:manipulation}
       days:String(days),
       first_day:startEl.value,
       comment:c||'(no comment)',
+      language:LANG,
       botcheck:''
     };
     try{
@@ -253,8 +365,8 @@ html{touch-action:manipulation}button,a,input,label{touch-action:manipulation}
     }catch(e){}
   }
   document.getElementById('send').onclick=function(){
-    if(!document.getElementById('name').value.trim()){ document.getElementById('err').textContent='Please enter your name.'; return; }
-    if(!rating){ document.getElementById('err').textContent='Please choose a star rating.'; return; }
+    if(!document.getElementById('name').value.trim()){ document.getElementById('err').textContent=T('errName'); return; }
+    if(!rating){ document.getElementById('err').textContent=T('errStar'); return; }
     submitToForm();
     document.getElementById('step1').className='hidden';
     // tip options only for 4 or 5 stars
@@ -267,7 +379,6 @@ html{touch-action:manipulation}button,a,input,label{touch-action:manipulation}
     if(mode==='1'){
       // already tipped: only a discreet link
       pcts=[25,20,18,15]; selected=null;
-      document.getElementById('tipTitle').textContent='Say thanks with a tip';
       document.getElementById('tiplink').className='';
     } else {
       document.getElementById('tipcards').className='';
@@ -291,7 +402,7 @@ html{touch-action:manipulation}button,a,input,label{touch-action:manipulation}
   function updateTips(){
     var a=amount();
     var cp=parseFloat(customEl.value);
-    document.getElementById('customAmt').textContent=(cp>0)?('= '+fmt(totalValue()*cp/100)):'Choose your own percentage';
+    document.getElementById('customAmt').textContent=(cp>0)?('= '+fmt(totalValue()*cp/100)):T('customSub');
     document.getElementById('selAmt').textContent=a?fmt(a):'–'; (function(el){ el.classList.remove('flash'); void el.offsetWidth; if(a) el.classList.add('flash'); })(document.getElementById('selAmt'));
     document.getElementById('pay').className=a?'pay':'pay off';
     var w='https://wise.com/pay/me/samuelm3531', r='https://revolut.me/samuel5rsa';
@@ -304,10 +415,10 @@ html{touch-action:manipulation}button,a,input,label{touch-action:manipulation}
   }
   function renderTips(){
     var value=totalValue();
-    document.getElementById('base').textContent=days+(days===1?' day':' days')+' of lessons \u2013 choose an option:';
+    document.getElementById('base').textContent=T('base',{d:nDays(days)});
     var html='';
     pcts.forEach(function(p){
-      html+='<button type="button" class="opt" data-p="'+p+'"><div class="pct">'+p+'%'+(p===20&&mode!=='1'?'<small>Suggested</small>':'')+'</div><div class="amt">'+fmt(value*p/100)+'</div></button>';
+      html+='<button type="button" class="opt" data-p="'+p+'"><div class="pct">'+p+'%'+(p===20&&mode!=='1'?'<small>'+T('suggested')+'</small>':'')+'</div><div class="amt">'+fmt(value*p/100)+'</div></button>';
     });
     document.getElementById('amounts').innerHTML=html;
     var opts=document.querySelectorAll('#amounts .opt');
@@ -334,10 +445,7 @@ html{touch-action:manipulation}button,a,input,label{touch-action:manipulation}
   if(direct){
     var fbs=document.querySelectorAll('.fb');
     for(var q=0;q<fbs.length;q++) fbs[q].className+=' hidden';
-    document.getElementById('h1a').textContent='Thank you! 🙏';
-    document.getElementById('leadA').textContent='If you enjoyed your lessons, you can support your instructor in a few seconds. Tips are never expected, but always appreciated.';
-    document.getElementById('send').textContent='Continue';
-    document.getElementById('leadB').textContent='Here is an easy guide based on the days you skied.'; document.getElementById('thanksCard').className='hidden';
+    document.getElementById('thanksCard').className='hidden';
     document.getElementById('send').onclick=function(){
       document.getElementById('step1').className='hidden';
       document.getElementById('step2').className='';
@@ -346,6 +454,7 @@ html{touch-action:manipulation}button,a,input,label{touch-action:manipulation}
       try{ window.scrollTo(0,0); }catch(e){}
     };
   }
+  applyLang();
 })();
 </script>
 </body>
