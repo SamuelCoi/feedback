@@ -93,15 +93,17 @@ html{touch-action:manipulation}button,a,input,label{touch-action:manipulation}
 .stars button{transition:color .35s ease,filter .35s ease}
 .stars button.on{filter:drop-shadow(0 0 5px rgba(242,169,0,.28))}
 .stars button:active{transform:none}
-.langsw{position:absolute;top:12px;right:18px;display:flex;gap:2px;font-size:1.15rem;line-height:1;z-index:2}
-.langsw button{background:none;border:0;padding:6px 7px;opacity:.5;color:var(--muted);font:inherit;cursor:pointer;border-radius:8px;transition:opacity .25s ease,background-color .25s ease}
-.langsw button.on{opacity:1;background:var(--soft)}
-main{position:relative}
+.langsw{position:absolute;top:8px;right:18px;display:flex;padding:3px;border-radius:13px;background:var(--soft);border:1px solid var(--line);font-size:1.1rem;line-height:1;z-index:2}
+.langsw .thumb{position:absolute;top:3px;left:3px;width:40px;height:30px;border-radius:10px;background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.16);border:1px solid var(--line);box-sizing:border-box;pointer-events:none}
+.langsw.ready .thumb{transition:transform .38s cubic-bezier(.32,.72,0,1)}
+.langsw button{position:relative;z-index:1;width:40px;height:30px;padding:0;background:none;border:0;opacity:.55;font:inherit;cursor:pointer;transition:opacity .3s ease}
+.langsw button.on{opacity:1}
+main{position:relative;padding-top:64px}
 </style>
 </head>
 <body>
 <main>
-<div class="langsw" role="group" aria-label="Language"><button type="button" data-lang="en" title="English" aria-label="English">🇬🇧</button><button type="button" data-lang="es" title="Español" aria-label="Español">🇪🇸</button><button type="button" data-lang="pt" title="Português" aria-label="Português">🇧🇷</button></div>
+<div class="langsw" role="group" aria-label="Language"><span class="thumb"></span><button type="button" data-lang="en" title="English" aria-label="English">🇬🇧</button><button type="button" data-lang="es" title="Español" aria-label="Español">🇪🇸</button><button type="button" data-lang="pt" title="Português" aria-label="Português">🇧🇷</button></div>
 
 <section id="step1">
   <h1 id="h1a">How was your lesson? 🎿</h1>
@@ -325,10 +327,15 @@ main{position:relative}
     for(var k=0;k<ps.length;k++) ps[k].setAttribute('placeholder',T(ps[k].getAttribute('data-ip')));
     var lb=document.querySelectorAll('.langsw button');
     for(var j=0;j<lb.length;j++) lb[j].className=(lb[j].getAttribute('data-lang')===LANG)?'on':'';
+    moveThumb();
     refreshTexts(); paintDays(true);
     $('err').textContent='';
     if($('step2').className==='') renderTips();
     try{ localStorage.setItem('fb_lang',LANG); }catch(e){}
+  }
+  function moveThumb(){
+    var sw=document.querySelector('.langsw'), th=sw.querySelector('.thumb'), on=sw.querySelector('button.on');
+    if(!on) return; th.style.transform='translateX('+(on.offsetLeft-3)+'px)';
   }
   document.querySelector('.langsw').onclick=function(e){
     var l=e.target.getAttribute&&e.target.getAttribute('data-lang');
@@ -455,6 +462,7 @@ main{position:relative}
     };
   }
   applyLang();
+  setTimeout(function(){ document.querySelector('.langsw').className='langsw ready'; },60);
 })();
 </script>
 </body>
