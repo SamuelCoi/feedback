@@ -51,6 +51,34 @@ textarea{min-height:90px;resize:vertical}
 .fine{color:var(--muted);font-size:.78rem;margin-top:12px}
 .sel-amt{font-size:1.6rem;font-weight:700}
 .hidden{display:none}
+:root{--bg:#ffffff;--card:#ffffff;--text:#2a313a;--muted:#7b8591;--line:#e9edf1;--accent:#3d8ea6;--accent-text:#fff;--soft:#f1f7f9}
+@media (prefers-color-scheme:dark){:root{--bg:#12171d;--card:#12171d;--text:#e4e8ed;--muted:#8d98a6;--line:#252d37;--accent:#5bb5cf;--accent-text:#0c1a20;--soft:#18262d}}
+body{font-weight:400;line-height:1.6}
+main{padding:36px 22px 56px}
+h1{font-weight:400;font-size:1.6rem;letter-spacing:-.01em;font-family:Georgia,"Times New Roman",serif}
+#thanksCard p:nth-of-type(1),#tipTitle{font-family:Georgia,"Times New Roman",serif;font-weight:400}
+#tipTitle{font-size:1.25rem}
+.card{border:0;box-shadow:none;padding:0;margin-bottom:34px;border-radius:0}
+.avatar{border:0}
+.opt{border:1px solid var(--line);border-radius:14px;font-weight:400;padding:15px 16px}
+.opt.sel{border-color:var(--accent);background:var(--soft)}
+.pct{font-weight:500}
+.amt{font-size:1.1rem;font-weight:500;color:var(--text)}
+.pay a{font-weight:600;border-radius:14px}
+.pay a.alt{border-width:1px}
+.primary{font-weight:600;border-radius:14px}
+.sel-amt{font-weight:600}
+.fine{color:#8d98a6;opacity:.85}
+#thanksCard{border-bottom:1px solid var(--line);padding-bottom:30px}
+html{touch-action:manipulation}button,a,input,label{touch-action:manipulation}
+.opt{transition:border-color .25s ease,background-color .25s ease,transform .15s ease}
+.opt:active{transform:scale(.985)}
+.pay a{transition:opacity .3s ease,background-color .25s ease}
+#amounts .pct small{color:var(--accent);font-size:.75rem;letter-spacing:.02em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.stars button{color:#c9d1da}
+.stars button.on{color:var(--star)}
+@media (prefers-color-scheme:dark){.stars button{color:#3b4755}.stars button.on{color:var(--star)}}
 </style>
 </head>
 <body>
@@ -100,6 +128,11 @@ textarea{min-height:90px;resize:vertical}
 <section id="step2" class="hidden">
   <h1>Thank you! 🙏</h1>
   <p class="lead" id="leadB">Your feedback was sent. It really helps me improve my lessons.</p>
+  <div class="card" id="thanksCard" style="text-align:center;padding:22px 20px">
+    <img src="samuel.jpg" alt="Samuel" width="88" height="88" style="width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid var(--line)">
+    <p style="font-weight:700;font-size:1.1rem;margin:14px 0 4px">It was a real pleasure skiing with you!</p>
+    <p style="color:var(--muted);font-size:.95rem;margin:0">Thank you for spending time on the mountain with me. Hope to see you out there again soon. &ndash; Samuel</p>
+  </div>
   <div class="hidden" id="tiplink" style="text-align:center;margin-top:28px">
     <img src="samuel.jpg" alt="Samuel" width="104" height="104" style="width:104px;height:104px;border-radius:50%;object-fit:cover;border:3px solid var(--line)">
     <p style="font-weight:600;margin:12px 0 4px">Thanks for skiing with me! &ndash; Samuel</p>
@@ -108,10 +141,9 @@ textarea{min-height:90px;resize:vertical}
   <div id="tipcards" class="hidden">
   <div class="card">
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-      <img src="samuel.jpg" alt="Samuel" width="56" height="56" style="width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--line)">
       <div>
-        <strong id="tipTitle">Would you like to say thanks with a tip?</strong>
-        <div style="color:var(--muted);font-size:.85rem">Thanks for skiing with me! &ndash; Samuel</div>
+        <strong id="tipTitle">Want to give a little extra thank you?</strong>
+        <div style="color:var(--muted);font-size:.85rem">Tips are optional and never expected, but always appreciated.</div>
       </div>
     </div>
     <p class="base" id="base"></p>
@@ -130,7 +162,7 @@ textarea{min-height:90px;resize:vertical}
       <a id="rev" href="https://revolut.me/samuel5rsa" target="_blank" rel="noopener">Pay with Revolut</a>
       <a id="wise" class="alt" href="https://wise.com/pay/me/samuelm3531" target="_blank" rel="noopener">Pay with Wise</a>
     </div>
-    <div class="fine">Amounts in CAD. If the amount doesn't appear automatically in the app, just type the amount shown above. Suggested amounts are calculated on the standard lesson rate for the days you skied.</div>
+    <div class="fine">Amounts in CAD. If the amount doesn't appear automatically in the app, just type the amount shown above. Amounts are calculated on the standard lesson rate for the days you skied.</div>
   </div>
   <p style="text-align:center;margin:4px 0 0"><a href="#" id="noTip" style="color:var(--muted);font-size:.9rem">Not this time</a></p>
   </div>
@@ -167,7 +199,7 @@ textarea{min-height:90px;resize:vertical}
     if(k>=20270226 && k<=20270331) return PEAK;
     return OFF;
   }
-  var days=1, rating=0, rec='', selected=20; // selected: percent or 'custom'
+  var days=1, rating=0, rec='', selected=null; // selected: percent or 'custom'
   var pcts=[25,20,18,15];
   var mode=''; // ?v=1 already tipped, ?v=2 direct, none = normal
   try{ mode=new URLSearchParams(location.search).get('v')||''; }catch(e){}
@@ -236,7 +268,7 @@ textarea{min-height:90px;resize:vertical}
       // already tipped: only a discreet link
       pcts=[10,15,20]; selected=15;
       document.getElementById('tipTitle').textContent='Say thanks with a tip';
-      document.getElementById('tiplink').className='';
+      document.getElementById('tiplink').className=''; document.getElementById('thanksCard').className='hidden';
     } else {
       document.getElementById('tipcards').className='';
     }
@@ -272,7 +304,7 @@ textarea{min-height:90px;resize:vertical}
   }
   function renderTips(){
     var value=totalValue();
-    document.getElementById('base').textContent=days+(days===1?' day':' days')+' of lessons \u2013 suggested amounts:';
+    document.getElementById('base').textContent=days+(days===1?' day':' days')+' of lessons \u2013 choose an option:';
     var html='';
     pcts.forEach(function(p){
       html+='<button type="button" class="opt" data-p="'+p+'"><div class="pct">'+p+'%'+(p===20&&mode!=='1'?'<small>Suggested</small>':'')+'</div><div class="amt">'+fmt(value*p/100)+'</div></button>';
@@ -305,7 +337,7 @@ textarea{min-height:90px;resize:vertical}
     document.getElementById('h1a').textContent='Thank you! 🙏';
     document.getElementById('leadA').textContent='If you enjoyed your lessons, you can support your instructor in a few seconds. Tips are never expected, but always appreciated.';
     document.getElementById('send').textContent='Continue';
-    document.getElementById('leadB').textContent='Here is an easy guide based on the days you skied.';
+    document.getElementById('leadB').textContent='Here is an easy guide based on the days you skied.'; document.getElementById('thanksCard').className='hidden';
     document.getElementById('send').onclick=function(){
       document.getElementById('step1').className='hidden';
       document.getElementById('step2').className='';
